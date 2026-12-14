@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>คำนวณดอกเบี้ยเงินฝาก</title>
+<meta name="claude:search" content="เครื่องคิดเลขดอกเบี้ยเงินฝากภาษาไทย ใส่เงินต้น อัตราดอกเบี้ย และระยะเวลาเป็นปี เดือน หรือวัน แล้วดูดอกเบี้ยและยอดรวม Deposit interest calculator.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap">
+<style>
+/* layout: input card beside a passbook-style result; stacks on phones */
+:root{--bg:#eef3f1;--card:#fff;--ink:#15302b;--muted:#566d68;--line:#cbdad5;--accent:#0b6e5b;--on:#fff;--book:#f7fbe9;--rule:#d5e0bd;--err:#b3261e;
+--font:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1816;--card:#152320;--ink:#e3efeb;--muted:#96aea8;--line:#2d433e;--accent:#4cc4a7;--on:#06251e;--book:#1b271c;--rule:#34462f;--err:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1816;--card:#152320;--ink:#e3efeb;--muted:#96aea8;--line:#2d433e;--accent:#4cc4a7;--on:#06251e;--book:#1b271c;--rule:#34462f;--err:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px}
+main{max-width:860px;margin:0 auto;display:grid;gap:18px}
+h1{margin:0;font-size:1.6rem}
+.sub{margin:0;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:18px;min-width:0}
+label,.lab{display:block;font-weight:500;margin-bottom:6px}
+input[type=text],select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+input[type=text]{font-size:1.25rem;text-align:right;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.seg label{margin:0;position:relative;text-align:center}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg span{display:block;padding:8px 4px}
+.seg input:checked+span{background:var(--accent);color:var(--on)}
+.seg input:focus-visible+span,input[type=text]:focus-visible,select:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.check{display:flex;gap:10px;align-items:center;font-weight:400;margin:0}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.book{background:var(--book);border-color:var(--rule);gap:0}
+.total{font-size:clamp(1.8rem,8vw,2.5rem);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.3}
+dl{margin:12px 0 0}
+dl div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--rule)}
+dt{color:var(--muted)}
+dd{margin:0 0 0 auto;font-variant-numeric:tabular-nums;font-weight:500;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:.85rem;margin:12px 0 0}
+#err{color:var(--err);margin:0}
+</style>
+<main>
+<header><h1>คำนวณดอกเบี้ยเงินฝาก</h1><p class="sub">ใส่เงินฝาก อัตราดอกเบี้ย และระยะเวลา ผลจะคำนวณให้ทันที</p></header>
+<div class="cols">
+<section>
+  <div><label for="p">เงินฝาก (บาท)</label><input type="text" id="p" inputmode="decimal" value="100,000"></div>
+  <div><label for="r">อัตราดอกเบี้ย (%)</label><input type="text" id="r" inputmode="decimal" value="1.5">
+    <div class="seg" role="radiogroup" aria-label="อัตราดอกเบี้ยต่อ">
+      <label><input type="radio" name="ru" id="ry" value="y" checked><span>ต่อปี</span></label>
+      <label><input type="radio" name="ru" id="rm" value="m"><span>ต่อเดือน</span></label>
+      <label><input type="radio" name="ru" id="rd" value="d"><span>ต่อวัน</span></label>
+    </div></div>
+  <div><label for="t">ระยะเวลาฝาก</label><input type="text" id="t" inputmode="decimal" value="1">
+    <div class="seg" role="radiogroup" aria-label="หน่วยระยะเวลา">
+      <label><input type="radio" name="tu" id="ty" value="y" checked><span>ปี</span></label>
+      <label><input type="radio" name="tu" id="tm" value="m"><span>เดือน</span></label>
+      <label><input type="radio" name="tu" id="td" value="d"><span>วัน</span></label>
+    </div></div>
+  <div><label for="c">วิธีคิดดอกเบี้ย</label><select id="c">
+    <option value="0">ไม่ทบต้น</option><option value="365">ทบต้นทุกวัน</option><option value="12">ทบต้นทุกเดือน</option><option value="2">ทบต้นทุก 6 เดือน</option><option value="1">ทบต้นทุกปี</option></select></div>
+  <label class="check"><input type="checkbox" id="tax">หักภาษี ณ ที่จ่าย 15%</label>
+</section>
+<section class="book" aria-live="polite">
+  <div class="lab">ยอดเงินรวมเมื่อครบกำหนด (บาท)</div>
+  <div class="total" id="total">–</div>
+  <p id="err" hidden></p>
+  <dl>
+    <div><dt>เงินต้น</dt><dd id="oP"></dd></div>
+    <div><dt>ดอกเบี้ย</dt><dd id="oI"></dd></div>
+    <div id="taxRow"><dt>ภาษี 15%</dt><dd id="oT"></dd></div>
+    <div><dt>ดอกเบี้ยที่ได้รับจริง</dt><dd id="oN"></dd></div>
+    <div><dt>เฉลี่ยต่อวัน</dt><dd id="oD"></dd></div>
+  </dl>
+  <p class="note">คิด 1 ปี = 365 วัน = 12 เดือน ตัวเลขเป็นค่าประมาณ ธนาคารอาจนับวันหรือปัดเศษต่างออกไป</p>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const PER={y:1,m:12,d:365};
+const fmt=n=>n.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=s=>{s=s.replace(/,/g,'').trim();return /^(\d+\.?\d*|\.\d+)$/.test(s)?Number(s):NaN};
+function interest(P,rate,years,m){
+  if(!m) return P*rate*years;
+  const n=Math.floor(years*m+1e-9), rest=Math.max(0,years-n/m);
+  return P*Math.pow(1+rate/m,n)*(1+rate*rest)-P;
+}
+function calc(){
+  const P=num($('p').value), r=num($('r').value), t=num($('t').value);
+  const ru=document.querySelector('[name=ru]:checked').value, tu=document.querySelector('[name=tu]:checked').value;
+  const years=t/PER[tu], I=interest(P,r/100*PER[ru],years,Number($('c').value));
+  const ok=Number.isFinite(I);
+  $('err').hidden=ok;
+  $('err').textContent=ok?'':'กรอกเงินฝาก อัตราดอกเบี้ย และระยะเวลาเป็นตัวเลขตั้งแต่ 0 ขึ้นไป';
+  const tax=$('tax').checked?I*0.15:0, net=I-tax;
+  $('taxRow').hidden=!$('tax').checked;
+  const show=(id,v)=>$(id).textContent=ok&&Number.isFinite(v)?fmt(v):'–';
+  show('total',P+net);show('oP',P);show('oI',I);show('oT',tax);show('oN',net);show('oD',years>0?net/(years*365):0);
+}
+$('p').addEventListener('blur',()=>{const v=num($('p').value);if(Number.isFinite(v))$('p').value=v.toLocaleString('en-US',{maximumFractionDigits:2})});
+document.addEventListener('input',calc);document.addEventListener('change',calc);
+calc();
+</script>
